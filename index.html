@@ -417,7 +417,7 @@ const cs=document.getElementById("cs"),cx2=cs.getContext("2d");let sigS="";
 function drawSetup(c){
   const sig=JSON.stringify([W,DPR,S.Lc,S.zs,S.det,S.L,S.proj,c.fg,c.wall,c.beam]);if(sig===sigS)return;sigS=sig;
   const al=Math.PI/6,ca=Math.cos(al),sa=Math.sin(al),h=S.Lc/2;
-  const Zt0=Z0,Zt1=Math.max(S.zs,0.05),RTo=1.2,RTi=1.0,RAPi=0.35;
+  const Zt0=Z0,Zt1=Math.max(S.zs,0.05),RTo=1.2,RTi=1.0,RAPi=0.35,RCu=1.35;
   const D={nai:{Ro:15,Ri:5,L:20,n:"NaI"},bgo:{Ro:10,Ri:3,L:28,n:"BGO"},c:{Ro:10,Ri:3,L:S.L,n:"custom detector"}}[S.det];
   const pr=(x,y,z)=>[x+z*ca,-(y+z*sa)];                         // projection in cm units (y downwards)
   const circ=(ax,cc,R,n)=>{const pts=[];for(let i=0;i<n;i++){const t=2*Math.PI*i/n,q=Math.cos(t)*R,r=Math.sin(t)*R;pts.push(ax==="z"?pr(cc[0]+q,cc[1]+r,cc[2]):pr(cc[0],cc[1]+q,cc[2]+r))}return pts};
@@ -428,7 +428,7 @@ function drawSetup(c){
     lo.pop();up.pop();return lo.concat(up)};
   // elements: cylinders along z (ring: Ro, Ri) and HPGe along x
   const cylZ=(z0,z1,Ro,Ri)=>({a:circ("z",[0,0,z0],Ro,48),b:circ("z",[0,0,z1],Ro,48),ia:Ri?circ("z",[0,0,z0],Ri,40):null,ib:Ri?circ("z",[0,0,z1],Ri,40):null});
-  const items={tube:cylZ(Zt0,Zt1,RTo,RTi),apu:cylZ(-h-APW,-h,RTi,RAPi),apd:cylZ(h,h+APW,RTi,RAPi),bs:cylZ(Zt1,Zt1+2,2.2,0),det:null,ge:null};
+  const items={tube:cylZ(Zt0,Zt1,RTo,RTi),apu:cylZ(-h-APW,-h,RCu,RAPi),apd:cylZ(h,h+APW,RCu,RAPi),bs:cylZ(Zt1,Zt1+2,2.2,0),det:null,ge:null};
   if(S.det==="ge"){const x0=6,x1=10,R=4;const A=[],B=[];for(let i=0;i<48;i++){const t=2*Math.PI*i/48,yy=Math.cos(t)*R,zz=Math.sin(t)*R;A.push(pr(x0,yy,zz));B.push(pr(x1,yy,zz))}items.ge={a:A,b:B}}
   else if(S.det==="nai"){const BXS=[[-10,0,5,15],[0,10,5,15],[5,15,-5,5],[0,10,-15,-5],[-10,0,-15,-5],[-15,-5,-5,5]];
     items.boxes=BXS.map(b=>{const pts=[];for(const x of[b[0],b[1]])for(const y of[b[2],b[3]])for(const zz of[-10,10])pts.push(pr(x,y,zz));return {pts,a:pts,b:[]}});}
@@ -471,8 +471,8 @@ function drawSetup(c){
   // labels
   const lab=(t,p,dx,dy,col,al2)=>{g.save();g.font="12px Inter,system-ui,sans-serif";g.fillStyle=col||c.fg;g.textAlign=al2||"center";g.textBaseline="middle";g.fillText(t,p[0]+dx,p[1]+dy);g.restore()};
   const line=(p,q,col)=>{g.save();g.strokeStyle=col||c.muted;g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();g.restore()};
-  {const p=P3(0,RTo,-h-APW/2),q=[p[0]-30,p[1]-38];line(p,q);lab("AP_u",q,0,-8)}
-  {const p=P3(0,RTo,h+APW/2),q=[p[0]+10,p[1]-48];line(p,q);lab("AP_d",q,0,-8)}
+  {const p=P3(0,RTo,-h-APW/2),q=[p[0]-30,p[1]-38];line(p,q);lab("AP_u (Cu)",q,0,-8)}
+  {const p=P3(0,RTo,h+APW/2),q=[p[0]+10,p[1]-48];line(p,q);lab("AP_d (Cu)",q,0,-8)}
   {const p=P3(0,0,Zt1+2),q=[p[0]+34,p[1]+30];line(p,q);lab("beam stop (z = "+fmt(Zt1,1)+" cm)",q,4,10,null,"center")}
   {const p=P3(0,-RTo,Zt0+2),q=[p[0]-4,p[1]+26];line(p,q);lab("beam tube Ø 20 / 24 mm",q,0,10)}
   {const o=P3(0,0,0);lab("z = 0",o,-4,-16)}
@@ -490,18 +490,17 @@ function draw(t){
   const c=css(),L=layout();
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,Hh);
   const h=S.Lc/2,COL0=-h-APW,COL1=-h,COL2=h,COL3=h+APW,XM=Math.max(-Z0,Z1)+2,xlim=[-XM,XM],vl=[COL0,COL1,COL2,COL3,Z1],R=L.rows;
-  const RT=10,RTO=12;                                       // beam tube: inner radius 10 mm, outer 12 mm
+  const RT=10,RTO=12,RCU=13.5,RB=3.5;                                       // beam tube: inner radius 10 mm, outer 12 mm
   let bm=0.6;for(let k=0;k<NZ;k++)bm=Math.max(bm,3*Math.sqrt(M.varY[k]));
-  let ysp=1.2*bm;if(S.tube)ysp=Math.max(ysp,1.15*RTO);ysp=Math.min(ysp,40);
+  let ysp=1.2*bm;if(S.tube)ysp=Math.max(ysp,1.15*RCU);ysp=Math.min(ysp,40);
   const A=axes(c,R.A,xlim,[-ysp,ysp],{title:"Beam section and direction (angular straggling)",ylabel:"y (mm)",vlines:vl,yt:2});
   ctx.save();ctx.beginPath();ctx.rect(A.x0,A.y0,A.x1-A.x0,A.y1-A.y0);ctx.clip();
-  const yb=S.tube?RT:ysp;                                    // the apertures fill the space up to the inner wall of the tube
-  ctx.fillStyle=c.wall;ctx.fillRect(A.X(COL0),A.Y(yb),A.X(COL1)-A.X(COL0),A.Y(3.5)-A.Y(yb));ctx.fillRect(A.X(COL0),A.Y(-3.5),A.X(COL1)-A.X(COL0),A.Y(-yb)-A.Y(-3.5));
-  ctx.fillRect(A.X(COL2),A.Y(yb),A.X(COL3)-A.X(COL2),A.Y(3.5)-A.Y(yb));ctx.fillRect(A.X(COL2),A.Y(-3.5),A.X(COL3)-A.X(COL2),A.Y(-yb)-A.Y(-3.5));
   if(S.tube){ctx.globalAlpha=.9;ctx.fillStyle=c.muted;for(const sg of[1,-1]){ctx.fillRect(A.x0,Math.min(A.Y(sg*RT),A.Y(sg*RTO)),A.x1-A.x0,Math.abs(A.Y(RTO)-A.Y(RT)))}ctx.globalAlpha=1}
+  // solid copper collimators: 7 mm bore, about 10 mm of copper around it
+  ctx.fillStyle="#b8733a";for(const[c0,c1]of[[COL0,COL1],[COL2,COL3]])for(const sg of[1,-1]){const ya=A.Y(sg*RB),yb2=A.Y(sg*RCU);ctx.fillRect(A.X(c0),Math.min(ya,yb2),A.X(c1)-A.X(c0),Math.abs(yb2-ya))}
   ctx.globalAlpha=.22;ctx.fillStyle=c.prod;ctx.beginPath();for(let k=0;k<NZ;k+=3){const X=A.X(z[k]),Y=A.Y(Math.sqrt(M.varY[k]));k?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}for(let k=NZ-1;k>=0;k-=3){ctx.lineTo(A.X(z[k]),A.Y(-Math.sqrt(M.varY[k])))}ctx.closePath();ctx.fill();ctx.globalAlpha=1;
   ctx.restore();
-  ctx.fillStyle=c.muted;ctx.font="11px Inter,sans-serif";ctx.textAlign="center";ctx.textBaseline="bottom";{const ya=S.tube?A.Y(-RT)-2:A.y1-2;ctx.fillText("AP_u",A.X((COL0+COL1)/2),ya);ctx.fillText("AP_d",A.X((COL2+COL3)/2),ya)}
+  ctx.fillStyle=c.muted;ctx.font="11px Inter,sans-serif";ctx.textAlign="center";ctx.textBaseline="bottom";{const ya=A.Y(-RCU)+13;ctx.textBaseline="top";ctx.fillText("AP_u (Cu)",A.X((COL0+COL1)/2),ya);ctx.fillText("AP_d (Cu)",A.X((COL2+COL3)/2),ya);ctx.textBaseline="bottom"}
   if(S.tube){ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText("beam tube: inner Ø 20 mm, outer 24 mm",A.x0+6,A.Y(RT)+3)}
   let lo=Math.min(M.mean[NZ-1]-3*M.sig[NZ-1],-0.3),hi=Math.max(M.mean[0]+3*M.sig[0],0.3);const pad=0.06*(hi-lo);lo-=pad;hi+=pad;
   const Bx=axes(c,R.B,xlim,[lo,hi],{title:"Beam energy distribution (energy straggling)",ylabel:"E − E_R (keV)",vlines:vl,yt:4});

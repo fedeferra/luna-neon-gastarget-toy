@@ -38,6 +38,7 @@ Peak efficiency: the deposit is smeared with a Gaussian of σ = FWHM(d)/2.3548 a
 
 Geometries (cm), assumed where not stated by the experiment:
 
+- Collimators AP_u and AP_d (drawn in the sketch and in the beam section only, not in the Monte Carlo): solid copper, 3.93 cm long, bore Ø 7 mm, about 1 cm of copper around the bore (Ø 27 mm).
 - NaI: six 10×10×20 crystals in a brick arrangement around a 10×10 square bore (z ± 10).
 - BGO: six trapezoidal prisms (height 7) forming a hexagonal shell, bore apothem 3, outer apothem 10, length 28.
 - HPGe: cylinder R = 4, h = 4, axis along x, centre at x = 8.
