@@ -38,7 +38,7 @@ Peak efficiency: the deposit is smeared with a Gaussian of σ = FWHM(d)/2.3548 a
 
 Geometries (cm), assumed where not stated by the experiment:
 
-- Collimators AP_u and AP_d (drawn in the sketch and in the beam section only, not in the Monte Carlo): solid copper, 3.93 cm long, bore Ø 7 mm, about 1 cm of copper around the bore (Ø 27 mm).
+- Collimators AP_u and AP_d: solid copper, 3.93 cm long, bore Ø 7 mm, about 1 cm of copper around the bore (Ø 27 mm), placed at ±L_c/2 from the centre. Their effect on the efficiency is a correction factor (with / without copper, from `mc/mc_cu.c`, same random numbers in both runs, 1e6 histories, 15 energies from 50 keV to 15 MeV, 21 positions) tabulated for chamber lengths of 5, 10, 15, 20, 25, 30, 35 and 40 cm (`mc/cu/`) and interpolated linearly in L_c, in ln E and in |z|. The correction is 1 for sources in the chamber and about 0.4 to 0.8 for sources inside and just beyond the collimators (1 MeV, L_c = 20 cm: NaI 0.78 at z = 10.5 cm, 0.54 at 12 cm). Regenerate: `cd mc && python3 tables.py && gcc -O3 -fopenmp -o mc_cu mc_cu.c -lm && ./mc_cu 1000000 a 10 > cu/cu_Lc20.json` (the last argument is L_c/2), then `python3 tools/embed_cu.py mc/cu index.html`.
 - NaI: six 10×10×20 crystals in a brick arrangement around a 10×10 square bore (z ± 10).
 - BGO: six trapezoidal prisms (height 7) forming a hexagonal shell, bore apothem 3, outer apothem 10, length 28.
 - HPGe: cylinder R = 4, h = 4, axis along x, centre at x = 8.

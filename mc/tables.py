@@ -13,8 +13,8 @@ def pair_b(Z,E):   # barn per atom, E MeV
 def kn_b(E):
     k=E/me;r0=2.8179403e-13
     s=2*np.pi*r0**2*((1+k)/k**2*(2*(1+k)/(1+2*k)-np.log(1+2*k)/k)+np.log(1+2*k)/(2*k)-(1+3*k)/(1+2*k)**2);return s*1e24
-Z={'Na':11,'I':53,'Bi':83,'Ge':32,'O':8,'Fe':26,'Cr':24,'Ni':28}
-A={'Na':22.98977,'I':126.90447,'Bi':208.9804,'Ge':72.63,'O':15.999,'Fe':55.845,'Cr':51.9961,'Ni':58.6934}
+Z={'Na':11,'I':53,'Bi':83,'Ge':32,'O':8,'Fe':26,'Cr':24,'Ni':28,'Cu':29}
+A={'Na':22.98977,'I':126.90447,'Bi':208.9804,'Ge':72.63,'O':15.999,'Fe':55.845,'Cr':51.9961,'Ni':58.6934,'Cu':63.546}
 EG=np.logspace(np.log10(0.010),np.log10(20),1700)   # MeV
 def el(sym):
     z=Z[sym];ph=np.zeros_like(EG);co=np.zeros_like(EG);pr=np.zeros_like(EG)
@@ -32,14 +32,14 @@ def el(sym):
     kn_l=z*kn_b(Elim)*1e-24*NA/A[sym];xc=xraylib.CS_Compt(z,Elim*1000)
     return ph,co,pr,xc/kn_l
 mats={'nai':{'rho':3.67,'w':{'Na':22.98977/(22.98977+126.90447),'I':126.90447/(22.98977+126.90447)},'Z':50},
-      'bgo':{'rho':7.13,'w':None,'Z':70},'ge':{'rho':5.323,'w':{'Ge':1.0},'Z':32},'steel':{'rho':8.0,'w':{'Fe':0.715,'Cr':0.19,'Ni':0.095},'Z':26}}
+      'bgo':{'rho':7.13,'w':None,'Z':70},'ge':{'rho':5.323,'w':{'Ge':1.0},'Z':32},'steel':{'rho':8.0,'w':{'Fe':0.715,'Cr':0.19,'Ni':0.095},'Z':26},'cu':{'rho':8.96,'w':{'Cu':1.0},'Z':29}}
 mb=4*A['Bi']+3*A['Ge']+12*A['O'];mats['bgo']['w']={'Bi':4*A['Bi']/mb,'Ge':3*A['Ge']/mb,'O':12*A['O']/mb}
 E=[];out=[]
 elc={s:el(s) for s in Z}
 for s in Z: print(s,'Compton xraylib/KN at 0.78MeV',round(elc[s][3],4))
 with open('tables.bin','wb') as f:
     EG.astype('<f8').tofile(f)
-    for m in ['nai','bgo','ge','steel']:
+    for m in ['nai','bgo','ge','steel','cu']:
         d=mats[m];ph=sum(d['w'][s]*elc[s][0] for s in d['w'])*d['rho'];co=sum(d['w'][s]*elc[s][1] for s in d['w'])*d['rho'];pr=sum(d['w'][s]*elc[s][2] for s in d['w'])*d['rho']
         for arr in (ph,co,pr): arr.astype('<f8').tofile(f)
         np.array([d['Z']],dtype='<f8').tofile(f)
