@@ -19,7 +19,7 @@ Main controls: beam energy E_b and the three helper buttons (E_b such that E = E
 
 ## Model
 
-- Density profile of the target: measured 2 mbar profile (EPJA 54 (2018) 44, Fig. 2), mirrored about z = 0 and scaled to 1 mbar; beam heating removes a fraction bh% of gas per 25 W of beam.
+- Density profile of the target: measured 2 mbar profile (EPJA 54 (2018) 44, Fig. 2), mirrored about z = 0 and scaled to 1 mbar, in the chamber and in the connecting tubes; in each collimator (3.93 cm) the density is replaced by a linear decrease outward, from the chamber value at the inner end to one tenth of it at the outer end, and then relaxes (1 cm) to the tube profile (nearly flat, about 0.12 mbar at 2 mbar in the chamber at the collimator entrance, from the density figure of the thesis); beam heating removes a fraction bh% of gas per 25 W of beam.
 - Energy loss: proton stopping power in Ne; alpha obtained from the proton by Ziegler effective charge, normalized to 32.5e-15 eV cm² at 395 keV.
 - Energy straggling: Bohr with a Lindhard Scharff type low velocity reduction, variance propagation d(σ²)/dn = Ω² − 2ε′σ². Angular straggling: Molière.
 - Yield: dY/dz = n(z) · (enrichment) · Iσ · V(E(z) − E_R), V Voigt profile (Weideman Faddeeva function, N = 32), path integral with adaptive substeps.

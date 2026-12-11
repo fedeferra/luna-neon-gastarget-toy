@@ -171,13 +171,18 @@ function pchip(xs,ys){const n=xs.length,h=[],d=[],m=new Array(n);
   return x=>{let i=0;while(i<n-2&&x>xs[i+1])i++;const t=(x-xs[i])/h[i],t2=t*t,t3=t2*t;
     return (2*t3-3*t2+1)*ys[i]+(t3-2*t2+t)*h[i]*m[i]+(-2*t3+3*t2)*ys[i+1]+(t3-t2)*h[i]*m[i+1]}}
 // 22Ne pressure at 2 mbar (log interpolation) and temperature, from Fig. 2 of EPJA 54 (2018) 44
-const lp=pchip([-31,-30.4,-23.1,-16.2,-8.25,-7.26,-6.24,-3.8,0,5],[0.078,0.078,0.088,0.110,1.04,1.35,1.6,2.0,2.0,2.0].map(Math.log));
+const lp=pchip([-31,-30.4,-23.1,-16.2,-9.4,-8.25,-7.26,-6.24,-3.8,0,5],[0.078,0.078,0.088,0.110,0.122,1.04,1.35,1.6,2.0,2.0,2.0].map(Math.log));
 const pf=x=>Math.exp(lp(x));
 const Tf=pchip([-31,-10,-9.2,-5.3,-4,-1,0],[295,295,286,286,295.5,297.5,298.5]);
 let n0=new Float64Array(NZ),xa=new Float64Array(NZ),nref=1,THETA2=null;
 // profile symmetric about the chamber centre (z = 0): the upstream half (measured data) is mirrored downstream; z_stop truncates the gas
-function geom(Lc,zs){Z0=-(Lc/2+UMAX);Z1=Math.max(zs,0.05);DZ=(Z1-Z0)/(NZ-1);
-  for(let i=0;i<NZ;i++){z[i]=Z0+i*DZ;const zo=Math.min(5,Math.max(-31,ZE0-(Math.abs(z[i])-Lc/2)));n0[i]=3621.5*pf(zo)/Tf(Math.min(0,zo))}   // Ne atoms, 1e15 cm^-3; standard profile at 1 mbar = half of the one measured at 2 mbar
+// in each collimator (length APW) the density falls linearly outward, from its value at the inner end (the chamber value at the entrance of the chamber) down to COLR times that value at the outer end; beyond it the density relaxes (1 cm) to the measured connecting tube profile
+const COLR=0.1,nmeas=zo=>3621.5*pf(Math.min(5,Math.max(-31,zo)))/Tf(Math.min(0,Math.max(-31,zo)));
+function geom(Lc,zs){Z0=-(Lc/2+UMAX);Z1=Math.max(zs,0.05);DZ=(Z1-Z0)/(NZ-1);const nin=nmeas(ZE0);
+  for(let i=0;i<NZ;i++){z[i]=Z0+i*DZ;const d=Math.abs(z[i])-Lc/2;
+    if(d<=0)n0[i]=nmeas(ZE0-d);
+    else if(d<=APW)n0[i]=nin*(1-(1-COLR)*d/APW);
+    else{const nt=nmeas(ZE0-d);n0[i]=nt+(COLR*nin-nt)*Math.exp(-(d-APW))}}   // Ne atoms, 1e15 cm^-3; standard profile at 1 mbar = half of the one measured at 2 mbar
   xa[0]=0;for(let i=1;i<NZ;i++)xa[i]=xa[i-1]+0.5*(n0[i]+n0[i-1])*DZ;
   nref=n0[Math.round((0-Z0)/DZ)];
   if(THETA2===null)THETA2=Math.pow(1.5*Math.PI/180,2)/xa[NZ-1]}   // 1.5 degrees rms at z = 5 cm (standard geometry), then constant
